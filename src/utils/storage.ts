@@ -2,6 +2,7 @@ import type { Expense } from "../types"
 
 const EXPENSES_KEY = "control-gastos:expenses"
 const INCOMES_KEY = "control-gastos:month-incomes"
+const SAVINGS_KEY = "control-gastos:savings"
 const PROFILE_KEY = "control-gastos:profile"
 
 export type StoredProfile = {
@@ -60,6 +61,21 @@ export function loadMonthIncomes(): Record<string, number> {
 
 export function saveMonthIncomes(incomes: Record<string, number>) {
   localStorage.setItem(INCOMES_KEY, JSON.stringify(incomes))
+}
+
+export function loadSavings(): number {
+  try {
+    const raw = localStorage.getItem(SAVINGS_KEY)
+    if (!raw) return 0
+    const parsed = Number(raw)
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+export function saveSavings(amount: number) {
+  localStorage.setItem(SAVINGS_KEY, String(Math.max(0, amount)))
 }
 
 export function loadProfile(): StoredProfile {

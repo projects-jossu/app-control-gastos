@@ -13,11 +13,13 @@ export type IconName =
   | "more"
   | "phone"
   | "pie"
+  | "piggy"
   | "plus"
   | "receipt"
   | "search"
   | "sparkles"
   | "subscriptions"
+  | "transfer"
   | "trash"
   | "wallet"
 

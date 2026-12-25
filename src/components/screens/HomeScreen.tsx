@@ -17,6 +17,10 @@ type HomeScreenProps = Pick<
   | "money"
   | "openAddIncome"
   | "openEditIncome"
+  | "savingsBalance"
+  | "openAddSavings"
+  | "openEditSavings"
+  | "openTransferSavings"
   | "categories"
   | "categoryTotals"
   | "monthExpenses"
@@ -41,6 +45,10 @@ export function HomeScreen({
   money,
   openAddIncome,
   openEditIncome,
+  savingsBalance,
+  openAddSavings,
+  openEditSavings,
+  openTransferSavings,
   categories,
   categoryTotals,
   monthExpenses,
@@ -128,6 +136,49 @@ export function HomeScreen({
             Ajustar saldo
           </button>
         </div>
+      </section>
+
+      <section className="savings-card" aria-label="Alcancía de ahorro">
+        <div className="balance-top">
+          <div>
+            <span>Alcancía de ahorro</span>
+            <strong>{money.format(savingsBalance)}</strong>
+          </div>
+          <div className="savings-orbit">
+            <Icon name="piggy" size={23} />
+          </div>
+        </div>
+        <div className="savings-meta">
+          <span>
+            Ahorro acumulado <b>sin vencimiento</b>
+          </span>
+        </div>
+        <div className="balance-actions">
+          <button
+            className="savings-primary-button"
+            type="button"
+            onClick={openAddSavings}
+          >
+            <Icon name="plus" size={17} />
+            Guardar dinero
+          </button>
+          <button
+            className="edit-income-button"
+            type="button"
+            onClick={openEditSavings}
+          >
+            <Icon name="edit" size={16} />
+            Ajustar saldo
+          </button>
+        </div>
+        <button
+          className="savings-transfer-button"
+          type="button"
+          onClick={openTransferSavings}
+        >
+          <Icon name="transfer" size={16} />
+          Transferir a saldo disponible
+        </button>
       </section>
 
       <div className="section-heading">

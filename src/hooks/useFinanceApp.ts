@@ -24,9 +24,11 @@ import {
   loadExpenses,
   loadMonthIncomes,
   loadProfile,
+  loadSavings,
   saveExpenses,
   saveMonthIncomes,
   saveProfile as persistProfile,
+  saveSavings,
 } from "../utils/storage"
 
 export function useFinanceApp() {
@@ -34,6 +36,14 @@ export function useFinanceApp() {
   const [monthIncomes, setMonthIncomes] = useState<Record<string, number>>(
     () => loadMonthIncomes(),
   )
+  const [savingsBalance, setSavingsBalance] = useState<number>(() =>
+    loadSavings(),
+  )
+  const [isSavingsModalOpen, setIsSavingsModalOpen] = useState(false)
+  const [savingsModalMode, setSavingsModalMode] = useState<
+    "add" | "set" | "transfer"
+  >("add")
+  const [savingsAmount, setSavingsAmount] = useState("")
   const [isAdding, setIsAdding] = useState(false)
   const [isAddingIncome, setIsAddingIncome] = useState(false)
   const [incomeModalMode, setIncomeModalMode] = useState<"add" | "set">("add")
@@ -71,6 +81,10 @@ export function useFinanceApp() {
   useEffect(() => {
     saveMonthIncomes(monthIncomes)
   }, [monthIncomes])
+
+  useEffect(() => {
+    saveSavings(savingsBalance)
+  }, [savingsBalance])
 
   useEffect(() => {
     persistProfile({ name: profileName, photo: profilePhoto })
@@ -308,13 +322,75 @@ export function useFinanceApp() {
     setIsAddingIncome(false)
   }
 
+  const openAddSavings = () => {
+    setSavingsModalMode("add")
+    setSavingsAmount("")
+    setIsSavingsModalOpen(true)
+  }
+
+  const openEditSavings = () => {
+    setSavingsModalMode("set")
+    setSavingsAmount(String(savingsBalance))
+    setIsSavingsModalOpen(true)
+  }
+
+  const openTransferSavings = () => {
+    setSavingsModalMode("transfer")
+    setSavingsAmount("")
+    setIsSavingsModalOpen(true)
+  }
+
+  const submitSavingsModal = (event: FormEvent) => {
+    event.preventDefault()
+    if (savingsAmount.trim() === "") return
+    const numericAmount = Number(savingsAmount)
+    if (!Number.isFinite(numericAmount)) return
+
+    if (savingsModalMode === "add") {
+      if (numericAmount <= 0) return
+      setSavingsBalance((current) => current + numericAmount)
+    } else if (savingsModalMode === "set") {
+      if (numericAmount < 0) return
+      setSavingsBalance(numericAmount)
+    } else {
+      if (numericAmount <= 0 || numericAmount > savingsBalance) return
+      setSavingsBalance((current) => Math.max(0, current - numericAmount))
+      setMonthIncomes((current) => ({
+        ...current,
+        [monthKey]: (current[monthKey] ?? 0) + numericAmount,
+      }))
+    }
+    setSavingsAmount("")
+    setIsSavingsModalOpen(false)
+  }
+
+  const transferAllSavings = () => {
+    if (savingsBalance <= 0) return
+    const amountToMove = savingsBalance
+    setSavingsBalance(0)
+    setMonthIncomes((current) => ({
+      ...current,
+      [monthKey]: (current[monthKey] ?? 0) + amountToMove,
+    }))
+    setSavingsAmount("")
+    setIsSavingsModalOpen(false)
+  }
+
+  const resetSavings = () => {
+    setSavingsBalance(0)
+    setSavingsAmount("")
+    setIsSavingsModalOpen(false)
+  }
+
   const clearAllFinanceData = () => {
     setExpenses([])
     setMonthIncomes({})
+    setSavingsBalance(0)
     setDetailExpense(null)
     setEditingExpense(null)
     setIsAdding(false)
     setIsAddingIncome(false)
+    setIsSavingsModalOpen(false)
   }
 
   const changeViewMonth = (direction: number) => {
@@ -388,6 +464,13 @@ export function useFinanceApp() {
   return {
     expenses,
     monthIncomes,
+    savingsBalance,
+    isSavingsModalOpen,
+    setIsSavingsModalOpen,
+    savingsModalMode,
+    setSavingsModalMode,
+    savingsAmount,
+    setSavingsAmount,
     isAdding,
     setIsAdding,
     isAddingIncome,
@@ -459,6 +542,12 @@ export function useFinanceApp() {
     openEditIncome,
     addIncome,
     resetMonthIncome,
+    openAddSavings,
+    openEditSavings,
+    openTransferSavings,
+    submitSavingsModal,
+    transferAllSavings,
+    resetSavings,
     clearAllFinanceData,
     changeViewMonth,
     goToCurrentMonth,

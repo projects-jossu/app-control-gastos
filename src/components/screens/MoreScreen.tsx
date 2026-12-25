@@ -123,7 +123,7 @@ export function MoreScreen({
               onClick={() => {
                 if (
                   window.confirm(
-                    "¿Quieres borrar todos los gastos e ingresos guardados en este dispositivo? Tu perfil se conservará y esta acción no se puede deshacer.",
+                    "¿Quieres borrar todos los gastos, ingresos y el saldo de la alcancía guardados en este dispositivo? Tu perfil se conservará y esta acción no se puede deshacer.",
                   )
                 ) {
                   clearAllFinanceData()
@@ -135,7 +135,7 @@ export function MoreScreen({
               </span>
               <span>
                 <strong>Limpiar gastos e ingresos</strong>
-                <small>Empieza desde cero conservando tu perfil</small>
+                <small>Borra gastos, ingresos y alcancía</small>
               </span>
               <Icon name="chevron" size={17} />
             </button>

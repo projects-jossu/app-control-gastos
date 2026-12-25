@@ -62,6 +62,13 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M15 3.9A9 9 0 0 1 20.1 9H15V3.9Z" />
     </>
   ),
+  piggy: (
+    <>
+      <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z" />
+      <path d="M2 9.5v1a2 2 0 0 0 2 2h1" />
+      <circle cx="16" cy="11" r=".7" fill="currentColor" stroke="none" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   receipt: (
     <>
@@ -85,6 +92,14 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="3" />
       <path d="m10 9 5 3-5 3V9Z" />
+    </>
+  ),
+  transfer: (
+    <>
+      <path d="M7 4 3 8l4 4" />
+      <path d="M3 8h13" />
+      <path d="m17 12 4 4-4 4" />
+      <path d="M21 16H8" />
     </>
   ),
   trash: (

@@ -2,6 +2,7 @@ import { ExpenseDetailModal } from "./components/modals/ExpenseDetailModal"
 import { ExpenseModal } from "./components/modals/ExpenseModal"
 import { IncomeModal } from "./components/modals/IncomeModal"
 import { ProfileModal } from "./components/modals/ProfileModal"
+import { SavingsModal } from "./components/modals/SavingsModal"
 import { CalendarScreen } from "./components/screens/CalendarScreen"
 import { CategoryBrowser } from "./components/screens/CategoryBrowser"
 import { HomeScreen } from "./components/screens/HomeScreen"
@@ -18,6 +19,16 @@ export default function App() {
     isAdding,
     isAddingIncome,
     setIsAddingIncome,
+    isSavingsModalOpen,
+    setIsSavingsModalOpen,
+    savingsBalance,
+    savingsModalMode,
+    setSavingsModalMode,
+    savingsAmount,
+    setSavingsAmount,
+    submitSavingsModal,
+    transferAllSavings,
+    resetSavings,
     isEditingProfile,
     setIsEditingProfile,
     showCalendar,
@@ -154,6 +165,22 @@ export default function App() {
             onReset={resetMonthIncome}
             onClose={() => setIsAddingIncome(false)}
             onSubmit={addIncome}
+          />
+        )}
+
+        {isSavingsModalOpen && (
+          <SavingsModal
+            monthLabel={month.label}
+            savingsBalance={savingsBalance}
+            formattedSavings={money.format(savingsBalance)}
+            mode={savingsModalMode}
+            setMode={setSavingsModalMode}
+            amount={savingsAmount}
+            setAmount={setSavingsAmount}
+            onTransferAll={transferAllSavings}
+            onReset={resetSavings}
+            onClose={() => setIsSavingsModalOpen(false)}
+            onSubmit={submitSavingsModal}
           />
         )}
 
