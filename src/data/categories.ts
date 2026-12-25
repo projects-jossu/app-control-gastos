@@ -43,26 +43,12 @@ export const categories: Category[] = [
   },
 ]
 
-export const recurringPayments = [
-  {
-    name: "Plan de celular",
-    day: 24,
-    amount: 64900,
-    category: "celular",
-    frequency: "Mensual",
-  },
-  {
-    name: "Plataforma de música",
-    day: 26,
-    amount: 34900,
-    category: "suscripciones",
-    frequency: "Mensual",
-  },
-  {
-    name: "Streaming",
-    day: 29,
-    amount: 42900,
-    category: "suscripciones",
-    frequency: "Mensual",
-  },
-]
+export type RecurringPayment = {
+  name: string
+  day: number
+  amount: number
+  category: string
+  frequency: string
+}
+
+export const recurringPayments: RecurringPayment[] = []

@@ -570,6 +570,11 @@ input:focus-visible {
   background: #f7f0e2;
 }
 
+.more-link-icon.danger {
+  color: #b84250;
+  background: #fff0f1;
+}
+
 .more-links > button > span:nth-child(2) {
   min-width: 0;
   flex: 1;

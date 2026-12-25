@@ -11,6 +11,7 @@ type MoreScreenProps = Pick<
   | "setShowCalendar"
   | "setShowCategoryBrowser"
   | "setBrowsedCategory"
+  | "clearAllFinanceData"
 >
 
 export function MoreScreen({
@@ -22,6 +23,7 @@ export function MoreScreen({
   setShowCalendar,
   setShowCategoryBrowser,
   setBrowsedCategory,
+  clearAllFinanceData,
 }: MoreScreenProps) {
   return (
     <section className="more-screen" aria-label="Más opciones">
@@ -105,6 +107,35 @@ export function MoreScreen({
               <span>
                 <strong>Resumen mensual</strong>
                 <small>Compara ingresos y gastos</small>
+              </span>
+              <Icon name="chevron" size={17} />
+            </button>
+          </div>
+        </section>
+
+        <section className="more-section" aria-labelledby="more-data-heading">
+          <p className="kicker" id="more-data-heading">
+            DATOS
+          </p>
+          <div className="more-links">
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "¿Quieres borrar todos los gastos e ingresos guardados en este dispositivo? Tu perfil se conservará y esta acción no se puede deshacer.",
+                  )
+                ) {
+                  clearAllFinanceData()
+                }
+              }}
+            >
+              <span className="more-link-icon danger">
+                <Icon name="trash" size={19} />
+              </span>
+              <span>
+                <strong>Limpiar gastos e ingresos</strong>
+                <small>Empieza desde cero conservando tu perfil</small>
               </span>
               <Icon name="chevron" size={17} />
             </button>

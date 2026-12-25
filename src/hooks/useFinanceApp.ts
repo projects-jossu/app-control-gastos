@@ -308,6 +308,15 @@ export function useFinanceApp() {
     setIsAddingIncome(false)
   }
 
+  const clearAllFinanceData = () => {
+    setExpenses([])
+    setMonthIncomes({})
+    setDetailExpense(null)
+    setEditingExpense(null)
+    setIsAdding(false)
+    setIsAddingIncome(false)
+  }
+
   const changeViewMonth = (direction: number) => {
     setViewDate((current) => {
       const next = new Date(current.year, current.month + direction, 1)
@@ -450,6 +459,7 @@ export function useFinanceApp() {
     openEditIncome,
     addIncome,
     resetMonthIncome,
+    clearAllFinanceData,
     changeViewMonth,
     goToCurrentMonth,
     openCalendar,

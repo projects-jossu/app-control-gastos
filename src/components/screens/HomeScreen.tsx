@@ -189,32 +189,40 @@ export function HomeScreen({
       </div>
 
       <div className="expense-list">
-        {monthExpenses.slice(0, 5).map((expense) => {
-          const category =
-            categories.find((item) => item.id === expense.category) ??
-            categories[0]
-          return (
-            <article className="expense-row" key={expense.id}>
-              <div
-                className="expense-icon"
-                style={{
-                  background: category.softColor,
-                  color: category.color,
-                }}
-              >
-                <Icon name={category.icon} size={19} />
-              </div>
-              <div className="expense-copy">
-                <div>
-                  <strong>{expense.title}</strong>
-                  <span>-{money.format(expense.amount)}</span>
+        {monthExpenses.length > 0 ? (
+          monthExpenses.slice(0, 5).map((expense) => {
+            const category =
+              categories.find((item) => item.id === expense.category) ??
+              categories[0]
+            return (
+              <article className="expense-row" key={expense.id}>
+                <div
+                  className="expense-icon"
+                  style={{
+                    background: category.softColor,
+                    color: category.color,
+                  }}
+                >
+                  <Icon name={category.icon} size={19} />
                 </div>
-                <p>{expense.note}</p>
-                <small>{formatExpenseDate(expense.date)}</small>
-              </div>
-            </article>
-          )
-        })}
+                <div className="expense-copy">
+                  <div>
+                    <strong>{expense.title}</strong>
+                    <span>-{money.format(expense.amount)}</span>
+                  </div>
+                  <p>{expense.note}</p>
+                  <small>{formatExpenseDate(expense.date)}</small>
+                </div>
+              </article>
+            )
+          })
+        ) : (
+          <div className="empty-movements">
+            <Icon name="receipt" size={24} />
+            <strong>Aún no tienes gastos este mes</strong>
+            <p>Toca el botón + para registrar tu primer gasto.</p>
+          </div>
+        )}
       </div>
     </>
   )

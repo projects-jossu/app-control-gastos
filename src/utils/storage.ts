@@ -1,6 +1,4 @@
 import type { Expense } from "../types"
-import { buildInitialExpenses } from "../data/initialExpenses"
-import { monthKeyFromView, currentViewDate } from "./dates"
 
 const EXPENSES_KEY = "control-gastos:expenses"
 const INCOMES_KEY = "control-gastos:month-incomes"
@@ -11,18 +9,37 @@ export type StoredProfile = {
   photo: string | null
 }
 
+const DEMO_EXPENSE_SIGNATURES = new Map<number, { title: string; amount: number }>([
+  [1, { title: "Mercado semanal", amount: 248000 }],
+  [2, { title: "Plataforma de música", amount: 34900 }],
+  [3, { title: "Cena con amigos", amount: 126000 }],
+  [4, { title: "Plan de celular", amount: 64900 }],
+  [5, { title: "Café y libro", amount: 78200 }],
+])
+
+function isLegacyDemoExpense(item: Expense): boolean {
+  const demo = DEMO_EXPENSE_SIGNATURES.get(item.id)
+  return Boolean(demo && demo.title === item.title && demo.amount === item.amount)
+}
+
 export function loadExpenses(): Expense[] {
   try {
     const raw = localStorage.getItem(EXPENSES_KEY)
-    if (!raw) return buildInitialExpenses()
+    if (!raw) return []
     const parsed = JSON.parse(raw) as Expense[]
-    if (!Array.isArray(parsed)) return buildInitialExpenses()
-    return parsed.map((item) => ({
-      ...item,
-      createdAt: item.createdAt ?? new Date(item.id).toISOString(),
-    }))
+    if (!Array.isArray(parsed)) return []
+    const cleaned = parsed
+      .filter((item) => !isLegacyDemoExpense(item))
+      .map((item) => ({
+        ...item,
+        createdAt: item.createdAt ?? new Date(item.id).toISOString(),
+      }))
+    if (cleaned.length !== parsed.length) {
+      saveExpenses(cleaned)
+    }
+    return cleaned
   } catch {
-    return buildInitialExpenses()
+    return []
   }
 }
 
@@ -33,10 +50,7 @@ export function saveExpenses(expenses: Expense[]) {
 export function loadMonthIncomes(): Record<string, number> {
   try {
     const raw = localStorage.getItem(INCOMES_KEY)
-    if (!raw) {
-      const key = monthKeyFromView(currentViewDate())
-      return { [key]: 2400000 }
-    }
+    if (!raw) return {}
     const parsed = JSON.parse(raw) as Record<string, number>
     return parsed && typeof parsed === "object" ? parsed : {}
   } catch {
