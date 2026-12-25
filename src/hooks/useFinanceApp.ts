@@ -36,6 +36,7 @@ export function useFinanceApp() {
   )
   const [isAdding, setIsAdding] = useState(false)
   const [isAddingIncome, setIsAddingIncome] = useState(false)
+  const [incomeModalMode, setIncomeModalMode] = useState<"add" | "set">("add")
   const [incomeAmount, setIncomeAmount] = useState("")
   const [isEditingProfile, setIsEditingProfile] = useState(false)
   const initialProfile = useMemo(() => loadProfile(), [])
@@ -263,14 +264,45 @@ export function useFinanceApp() {
     setDetailExpense(null)
   }
 
+  const openAddIncome = () => {
+    setIncomeModalMode("add")
+    setIncomeAmount("")
+    setIsAddingIncome(true)
+  }
+
+  const openEditIncome = () => {
+    setIncomeModalMode("set")
+    setIncomeAmount(String(monthlyIncome))
+    setIsAddingIncome(true)
+  }
+
   const addIncome = (event: FormEvent) => {
     event.preventDefault()
+    if (incomeAmount.trim() === "") return
     const numericAmount = Number(incomeAmount)
-    if (!numericAmount || numericAmount <= 0) return
+    if (!Number.isFinite(numericAmount)) return
 
+    if (incomeModalMode === "add") {
+      if (numericAmount <= 0) return
+      setMonthIncomes((current) => ({
+        ...current,
+        [monthKey]: (current[monthKey] ?? 0) + numericAmount,
+      }))
+    } else {
+      if (numericAmount < 0) return
+      setMonthIncomes((current) => ({
+        ...current,
+        [monthKey]: numericAmount,
+      }))
+    }
+    setIncomeAmount("")
+    setIsAddingIncome(false)
+  }
+
+  const resetMonthIncome = () => {
     setMonthIncomes((current) => ({
       ...current,
-      [monthKey]: (current[monthKey] ?? 0) + numericAmount,
+      [monthKey]: 0,
     }))
     setIncomeAmount("")
     setIsAddingIncome(false)
@@ -351,6 +383,8 @@ export function useFinanceApp() {
     setIsAdding,
     isAddingIncome,
     setIsAddingIncome,
+    incomeModalMode,
+    setIncomeModalMode,
     incomeAmount,
     setIncomeAmount,
     isEditingProfile,
@@ -412,7 +446,10 @@ export function useFinanceApp() {
     closeExpenseModal,
     editExpense,
     deleteExpense,
+    openAddIncome,
+    openEditIncome,
     addIncome,
+    resetMonthIncome,
     changeViewMonth,
     goToCurrentMonth,
     openCalendar,

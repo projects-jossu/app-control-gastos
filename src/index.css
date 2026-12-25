@@ -239,20 +239,24 @@ input:focus-visible {
   font-weight: 600;
 }
 
-.add-income-button {
+.balance-actions {
   position: relative;
   z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.add-income-button,
+.edit-income-button {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  margin-top: 17px;
-  padding: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  gap: 6px;
+  padding: 11px 10px;
   border-radius: 13px;
-  color: #56327f;
-  background: #dfc7ff;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -261,8 +265,25 @@ input:focus-visible {
     transform 160ms ease;
 }
 
+.add-income-button {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #56327f;
+  background: #dfc7ff;
+}
+
 .add-income-button:hover {
   background: #e8d8ff;
+  transform: translateY(-1px);
+}
+
+.edit-income-button {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f9faeb;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.edit-income-button:hover {
+  background: rgba(255, 255, 255, 0.18);
   transform: translateY(-1px);
 }
 
@@ -1484,6 +1505,65 @@ input:focus-visible {
 
 .income-submit {
   background: #5d3a8d;
+}
+
+.income-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid #e4d9f1;
+  border-radius: 14px;
+  background: #f5effc;
+}
+
+.income-mode-tabs button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 10px;
+  color: #6b5f78;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.income-mode-tabs button.active {
+  color: #56327f;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(93, 58, 141, 0.12);
+}
+
+.reset-income-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #f0d7d9;
+  border-radius: 14px;
+  color: #b84250;
+  background: #fff8f8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.reset-income-button:hover:not(:disabled) {
+  background: #ffecee;
+}
+
+.reset-income-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .profile-photo-editor {

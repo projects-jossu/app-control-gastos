@@ -15,7 +15,8 @@ type HomeScreenProps = Pick<
   | "totalSpent"
   | "monthlyIncome"
   | "money"
-  | "setIsAddingIncome"
+  | "openAddIncome"
+  | "openEditIncome"
   | "categories"
   | "categoryTotals"
   | "monthExpenses"
@@ -38,7 +39,8 @@ export function HomeScreen({
   totalSpent,
   monthlyIncome,
   money,
-  setIsAddingIncome,
+  openAddIncome,
+  openEditIncome,
   categories,
   categoryTotals,
   monthExpenses,
@@ -110,13 +112,22 @@ export function HomeScreen({
             Ingreso <b>{money.format(monthlyIncome)}</b>
           </span>
         </div>
-        <button
-          className="add-income-button"
-          onClick={() => setIsAddingIncome(true)}
-        >
-          <Icon name="plus" size={17} />
-          Agregar dinero
-        </button>
+        <div className="balance-actions">
+          <button
+            className="add-income-button"
+            onClick={openAddIncome}
+          >
+            <Icon name="plus" size={17} />
+            Agregar dinero
+          </button>
+          <button
+            className="edit-income-button"
+            onClick={openEditIncome}
+          >
+            <Icon name="edit" size={16} />
+            Ajustar saldo
+          </button>
+        </div>
       </section>
 
       <div className="section-heading">

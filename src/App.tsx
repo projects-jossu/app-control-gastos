@@ -34,8 +34,13 @@ export default function App() {
     editExpense,
     deleteExpense,
     addIncome,
+    resetMonthIncome,
+    incomeModalMode,
+    setIncomeModalMode,
     incomeAmount,
     setIncomeAmount,
+    monthlyIncome,
+    money,
     selectedCategory,
     setSelectedCategory,
     title,
@@ -140,8 +145,13 @@ export default function App() {
         {isAddingIncome && (
           <IncomeModal
             monthLabel={month.label}
+            currentIncome={monthlyIncome}
+            formattedCurrentIncome={money.format(monthlyIncome)}
+            mode={incomeModalMode}
+            setMode={setIncomeModalMode}
             incomeAmount={incomeAmount}
             setIncomeAmount={setIncomeAmount}
+            onReset={resetMonthIncome}
             onClose={() => setIsAddingIncome(false)}
             onSubmit={addIncome}
           />
