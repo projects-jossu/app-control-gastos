@@ -1,0 +1,15 @@
+{
+  "title": "Control de gastos",
+  "description": "Registra y controla tus gastos mensuales por categoría para administrar mejor tu presupuesto.",
+  "language": "es",
+  "robots": {
+    "index": false
+  },
+  "icons": {
+    "icon": "/icons/favicon.svg"
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

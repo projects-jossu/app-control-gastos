@@ -1,0 +1,431 @@
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react"
+import { categories, recurringPayments } from "../data/categories"
+import type { Expense, MonthSummary, PieSlice, ViewDate } from "../types"
+import {
+  currentViewDate,
+  dateKeyFromParts,
+  formatExpenseDate,
+  getMonthGrid,
+  getNow,
+  isSameMonth,
+  isTodayInView,
+  parseDateKey,
+  todayDateKey,
+  viewFromMonthKey,
+} from "../utils/dates"
+import { money } from "../utils/money"
+import {
+  loadExpenses,
+  loadMonthIncomes,
+  loadProfile,
+  saveExpenses,
+  saveMonthIncomes,
+  saveProfile as persistProfile,
+} from "../utils/storage"
+
+export function useFinanceApp() {
+  const [expenses, setExpenses] = useState<Expense[]>(() => loadExpenses())
+  const [monthIncomes, setMonthIncomes] = useState<Record<string, number>>(
+    () => loadMonthIncomes(),
+  )
+  const [isAdding, setIsAdding] = useState(false)
+  const [isAddingIncome, setIsAddingIncome] = useState(false)
+  const [incomeAmount, setIncomeAmount] = useState("")
+  const [isEditingProfile, setIsEditingProfile] = useState(false)
+  const initialProfile = useMemo(() => loadProfile(), [])
+  const [profileName, setProfileName] = useState(initialProfile.name)
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(
+    initialProfile.photo,
+  )
+  const [draftName, setDraftName] = useState(initialProfile.name)
+  const [draftPhoto, setDraftPhoto] = useState<string | null>(
+    initialProfile.photo,
+  )
+  const [showCalendar, setShowCalendar] = useState(false)
+  const [showCategoryBrowser, setShowCategoryBrowser] = useState(false)
+  const [browsedCategory, setBrowsedCategory] = useState<string | null>(null)
+  const [viewDate, setViewDate] = useState<ViewDate>(() => currentViewDate())
+  const [selectedDay, setSelectedDay] = useState(() => getNow().getDate())
+  const [activeTab, setActiveTab] = useState("Inicio")
+  const [movementFilter, setMovementFilter] = useState("todas")
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState("alimentacion")
+  const [title, setTitle] = useState("")
+  const [note, setNote] = useState("")
+  const [amount, setAmount] = useState("")
+  const [expenseDate, setExpenseDate] = useState(() => todayDateKey())
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
+  const [detailExpense, setDetailExpense] = useState<Expense | null>(null)
+
+  useEffect(() => {
+    saveExpenses(expenses)
+  }, [expenses])
+
+  useEffect(() => {
+    saveMonthIncomes(monthIncomes)
+  }, [monthIncomes])
+
+  useEffect(() => {
+    persistProfile({ name: profileName, photo: profilePhoto })
+  }, [profileName, profilePhoto])
+
+  const visibleMonth = useMemo(() => getMonthGrid(viewDate), [viewDate])
+  const monthKey = visibleMonth.monthKey
+  const monthlyIncome = monthIncomes[monthKey] ?? 0
+
+  const monthExpenses = useMemo(
+    () => expenses.filter((expense) => isSameMonth(expense.date, viewDate)),
+    [expenses, viewDate],
+  )
+
+  const totalSpent = useMemo(
+    () => monthExpenses.reduce((sum, expense) => sum + expense.amount, 0),
+    [monthExpenses],
+  )
+
+  const available = monthlyIncome - totalSpent
+  const progress =
+    monthlyIncome > 0 ? Math.min((totalSpent / monthlyIncome) * 100, 100) : 0
+
+  const eventsByDay = useMemo(() => {
+    const map: Record<number, string[]> = {}
+    for (const expense of monthExpenses) {
+      const { day } = parseDateKey(expense.date)
+      if (!map[day]) map[day] = []
+      if (!map[day].includes(expense.category)) map[day].push(expense.category)
+    }
+    return map
+  }, [monthExpenses])
+
+  const selectedDayExpenses = useMemo(() => {
+    const key = dateKeyFromParts(viewDate.year, viewDate.month, selectedDay)
+    return monthExpenses.filter((expense) => expense.date === key)
+  }, [monthExpenses, viewDate, selectedDay])
+
+  const selectedDayTotal = useMemo(
+    () => selectedDayExpenses.reduce((sum, expense) => sum + expense.amount, 0),
+    [selectedDayExpenses],
+  )
+
+  const upcomingInMonth = useMemo(
+    () =>
+      recurringPayments.filter(
+        (payment) =>
+          payment.day > selectedDay && payment.day <= visibleMonth.days,
+      ),
+    [selectedDay, visibleMonth.days],
+  )
+
+  const filteredExpenses = useMemo(
+    () =>
+      movementFilter === "todas"
+        ? monthExpenses
+        : monthExpenses.filter((expense) => expense.category === movementFilter),
+    [monthExpenses, movementFilter],
+  )
+
+  const filteredTotal = useMemo(
+    () => filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0),
+    [filteredExpenses],
+  )
+
+  const activeFilter = categories.find(
+    (category) => category.id === movementFilter,
+  )
+
+  const activeBrowsedCategory = categories.find(
+    (category) => category.id === browsedCategory,
+  )
+
+  const browsedExpenses = browsedCategory
+    ? monthExpenses.filter((expense) => expense.category === browsedCategory)
+    : []
+
+  const categoryTotals = useMemo(
+    () =>
+      categories.reduce<Record<string, number>>((totals, category) => {
+        totals[category.id] = monthExpenses
+          .filter((expense) => expense.category === category.id)
+          .reduce((sum, expense) => sum + expense.amount, 0)
+        return totals
+      }, {}),
+    [monthExpenses],
+  )
+
+  const pieSlices = useMemo<PieSlice[]>(
+    () =>
+      categories.map((category) => ({
+        id: category.id,
+        label: category.name,
+        value: categoryTotals[category.id] ?? 0,
+        color: category.color,
+      })),
+    [categoryTotals],
+  )
+
+  const monthSummaries = useMemo<MonthSummary[]>(() => {
+    const keys = new Set<string>()
+    for (const expense of expenses) keys.add(expense.date.slice(0, 7))
+    for (const key of Object.keys(monthIncomes)) keys.add(key)
+
+    return Array.from(keys)
+      .sort((a, b) => b.localeCompare(a))
+      .map((key) => {
+        const view = viewFromMonthKey(key)
+        const spent = expenses
+          .filter((expense) => isSameMonth(expense.date, view))
+          .reduce((sum, expense) => sum + expense.amount, 0)
+        return {
+          key,
+          label: getMonthGrid(view).label,
+          spent,
+          income: monthIncomes[key] ?? 0,
+        }
+      })
+  }, [expenses, monthIncomes])
+
+  const addExpense = (event: FormEvent) => {
+    event.preventDefault()
+    const numericAmount = Number(amount)
+    if (!title.trim() || !numericAmount || numericAmount <= 0 || !expenseDate) return
+
+    const now = getNow()
+    if (editingExpense) {
+      setExpenses((current) =>
+        current.map((expense) =>
+          expense.id === editingExpense.id
+            ? {
+                ...expense,
+                category: selectedCategory,
+                title: title.trim(),
+                note: note.trim() || "Sin descripción",
+                amount: numericAmount,
+                date: expenseDate,
+              }
+            : expense,
+        ),
+      )
+    } else {
+      setExpenses((current) => [
+        {
+          id: Date.now(),
+          category: selectedCategory,
+          title: title.trim(),
+          note: note.trim() || "Sin descripción",
+          amount: numericAmount,
+          date: expenseDate,
+          createdAt: now.toISOString(),
+        },
+        ...current,
+      ])
+    }
+    setTitle("")
+    setNote("")
+    setAmount("")
+    setExpenseDate(todayDateKey())
+    setEditingExpense(null)
+    setIsAdding(false)
+  }
+
+  const openAddExpense = () => {
+    setEditingExpense(null)
+    setTitle("")
+    setNote("")
+    setAmount("")
+    setExpenseDate(todayDateKey())
+    setIsAdding(true)
+  }
+
+  const closeExpenseModal = () => {
+    setIsAdding(false)
+    setEditingExpense(null)
+  }
+
+  const editExpense = (expense: Expense) => {
+    setEditingExpense(expense)
+    setSelectedCategory(expense.category)
+    setTitle(expense.title)
+    setNote(expense.note)
+    setAmount(String(expense.amount))
+    setExpenseDate(expense.date)
+    setDetailExpense(null)
+    setIsAdding(true)
+  }
+
+  const deleteExpense = (expenseId: number) => {
+    setExpenses((current) => current.filter((expense) => expense.id !== expenseId))
+    setDetailExpense(null)
+  }
+
+  const addIncome = (event: FormEvent) => {
+    event.preventDefault()
+    const numericAmount = Number(incomeAmount)
+    if (!numericAmount || numericAmount <= 0) return
+
+    setMonthIncomes((current) => ({
+      ...current,
+      [monthKey]: (current[monthKey] ?? 0) + numericAmount,
+    }))
+    setIncomeAmount("")
+    setIsAddingIncome(false)
+  }
+
+  const changeViewMonth = (direction: number) => {
+    setViewDate((current) => {
+      const next = new Date(current.year, current.month + direction, 1)
+      return { year: next.getFullYear(), month: next.getMonth() }
+    })
+    setSelectedDay(1)
+  }
+
+  const goToCurrentMonth = () => {
+    const now = currentViewDate()
+    setViewDate(now)
+    setSelectedDay(getNow().getDate())
+  }
+
+  const openCalendar = () => {
+    if (
+      viewDate.year === getNow().getFullYear() &&
+      viewDate.month === getNow().getMonth()
+    ) {
+      setSelectedDay(getNow().getDate())
+    }
+    setShowCalendar(true)
+  }
+
+  const profileInitials =
+    profileName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "TÚ"
+
+  const openProfile = () => {
+    setDraftName(profileName)
+    setDraftPhoto(profilePhoto)
+    setIsEditingProfile(true)
+  }
+
+  const selectProfilePhoto = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === "string") setDraftPhoto(reader.result)
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const saveProfile = (event: FormEvent) => {
+    event.preventDefault()
+    const nextName = draftName.trim()
+    if (!nextName) return
+
+    setProfileName(nextName)
+    setProfilePhoto(draftPhoto)
+    setIsEditingProfile(false)
+  }
+
+  const resetOverlays = () => {
+    setShowCalendar(false)
+    setShowCategoryBrowser(false)
+    setBrowsedCategory(null)
+    setIsFilterOpen(false)
+    setDetailExpense(null)
+  }
+
+  return {
+    expenses,
+    monthIncomes,
+    isAdding,
+    setIsAdding,
+    isAddingIncome,
+    setIsAddingIncome,
+    incomeAmount,
+    setIncomeAmount,
+    isEditingProfile,
+    setIsEditingProfile,
+    profileName,
+    profilePhoto,
+    draftName,
+    setDraftName,
+    draftPhoto,
+    showCalendar,
+    setShowCalendar,
+    showCategoryBrowser,
+    setShowCategoryBrowser,
+    browsedCategory,
+    setBrowsedCategory,
+    viewDate,
+    selectedDay,
+    setSelectedDay,
+    activeTab,
+    setActiveTab,
+    movementFilter,
+    setMovementFilter,
+    isFilterOpen,
+    setIsFilterOpen,
+    selectedCategory,
+    setSelectedCategory,
+    title,
+    setTitle,
+    note,
+    setNote,
+    amount,
+    setAmount,
+    expenseDate,
+    setExpenseDate,
+    editingExpense,
+    detailExpense,
+    setDetailExpense,
+    visibleMonth,
+    monthKey,
+    monthlyIncome,
+    monthExpenses,
+    totalSpent,
+    available,
+    progress,
+    eventsByDay,
+    selectedDayExpenses,
+    selectedDayTotal,
+    upcomingInMonth,
+    filteredExpenses,
+    filteredTotal,
+    activeFilter,
+    activeBrowsedCategory,
+    browsedExpenses,
+    categoryTotals,
+    pieSlices,
+    monthSummaries,
+    addExpense,
+    openAddExpense,
+    closeExpenseModal,
+    editExpense,
+    deleteExpense,
+    addIncome,
+    changeViewMonth,
+    goToCurrentMonth,
+    openCalendar,
+    profileInitials,
+    openProfile,
+    selectProfilePhoto,
+    saveProfile,
+    resetOverlays,
+    isTodayInView,
+    formatExpenseDate,
+    money,
+    categories,
+  }
+}
+
+export type FinanceApp = ReturnType<typeof useFinanceApp>
