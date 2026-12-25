@@ -1437,6 +1437,7 @@ input:focus-visible {
   align-items: flex-end;
   justify-content: center;
   padding: 0;
+  overflow-x: hidden;
   background: rgba(22, 25, 19, 0.48);
   backdrop-filter: blur(3px);
   animation: fade-in 180ms ease-out;
@@ -1447,7 +1448,9 @@ input:focus-visible {
   max-width: 480px;
   max-height: 92vh;
   padding: 12px 22px 28px;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-x: none;
   border-radius: 28px 28px 0 0;
   background: #f8f8f3;
   animation: slide-up 260ms cubic-bezier(0.22, 0.85, 0.35, 1);
@@ -1643,6 +1646,8 @@ input:focus-visible {
 .expense-modal label {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .expense-modal form {
@@ -1659,6 +1664,8 @@ input:focus-visible {
 .expense-modal input,
 .expense-modal textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 7px;
   padding: 13px 14px;
   border: 1px solid #dedfd7;
@@ -1922,6 +1929,9 @@ input:focus-visible {
 }
 
 .expense-modal fieldset {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   margin: 1px 0 0;
   padding: 0;
   border: 0;
@@ -1933,8 +1943,10 @@ input:focus-visible {
 
 .category-options {
   display: flex;
+  width: 100%;
+  max-width: 100%;
   gap: 7px;
-  padding-bottom: 4px;
+  padding: 2px 2px 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
